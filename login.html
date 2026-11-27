@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Connexion - APP SP (CTA-CODIS)</title>
+    <title>Connexion - APP SP</title>
     <!-- SDK Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
@@ -62,7 +62,6 @@
             color: var(--text-muted);
         }
 
-        /* Onglets Connexion / Inscription */
         .auth-tabs {
             display: flex;
             background: var(--bg-dark);
@@ -127,11 +126,6 @@
             font-size: 1rem;
             cursor: pointer;
             margin-top: 10px;
-            transition: opacity 0.2s;
-        }
-
-        .btn-submit:active {
-            opacity: 0.8;
         }
 
         .form-section {
@@ -149,10 +143,6 @@
             color: var(--primary);
             text-decoration: none;
             margin-top: 6px;
-        }
-
-        .forgot-pass:hover {
-            text-decoration: underline;
         }
 
         .message {
@@ -184,7 +174,7 @@
     <div class="auth-container">
         <div class="auth-header">
             <h1>🚨 APP SP</h1>
-            <p>Centre de Traitement & Secours</p>
+            <p>Centre de Gestion Opérationnelle</p>
         </div>
 
         <div class="auth-tabs">
@@ -192,7 +182,6 @@
             <button class="tab-btn" onclick="switchMode('signup')">Inscription</button>
         </div>
 
-        <!-- FORMULAIRE DE CONNEXION -->
         <form id="login-form" class="form-section active" onsubmit="handleLogin(event)">
             <div class="form-group">
                 <label>Adresse E-mail</label>
@@ -206,7 +195,6 @@
             <button type="submit" class="btn-submit">Se connecter</button>
         </form>
 
-        <!-- FORMULAIRE D'INSCRIPTION -->
         <form id="signup-form" class="form-section" onsubmit="handleSignup(event)">
             <div class="form-group">
                 <label>Adresse E-mail</label>
@@ -223,14 +211,11 @@
     </div>
 
     <script>
-        // --- CONFIGURATION SUPABASE ---
         const SUPABASE_URL = 'https://affdpziihdwdhmxlyxsi.supabase.co';
-        // Remplace par ta clé publiable complète visible dans ton tableau de bord Supabase
-        const SUPABASE_ANON_KEY = 'sb_publishable__4LatvgBlnu7wst5lmUvZg_h4RU7jn1'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable__4LatvgBlnu7wst5lmUvZg_h4RU7jn1';
 
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // Gestion des onglets
         function switchMode(mode) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.form-section').forEach(sec => sec.classList.remove('active'));
@@ -257,63 +242,45 @@
             msg.textContent = '';
         }
 
-        // --- INSCRIPTION ---
         async function handleSignup(e) {
             e.preventDefault();
             const email = document.getElementById('signup-email').value;
             const password = document.getElementById('signup-password').value;
 
-            const { data, error } = await supabaseClient.auth.signUp({
-                email: email,
-                password: password,
-            });
-
+            const { error } = await supabaseClient.auth.signUp({ email, password });
             if (error) {
                 showMessage(error.message, 'error');
             } else {
-                showMessage('Inscription réussie ! Vérifie tes e-mails pour valider ton compte.', 'success');
+                showMessage('Inscription réussie ! Vérifie tes e-mails.', 'success');
             }
         }
 
-        // --- CONNEXION ---
         async function handleLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password,
-            });
-
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error) {
-                showMessage("Erreur de connexion : " + error.message, 'error');
+                showMessage("Erreur : " + error.message, 'error');
             } else {
                 showMessage('Connexion réussie ! Redirection...', 'success');
-                // Redirection vers le tableau de bord de l'app (ex: index.html principal)
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1000);
+                setTimeout(() => { window.location.href = 'index.html'; }, 800);
             }
         }
 
-        // --- MOT DE PASSE OUBLIÉ ---
         async function handleForgotPassword(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             if (!email) {
-                showMessage("Entre d'abord ton adresse e-mail ci-dessus.", 'error');
+                showMessage("Entre d'abord ton adresse e-mail.", 'error');
                 return;
             }
-
-            const { data, error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.origin + window.location.pathname,
-            });
-
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
             if (error) {
                 showMessage(error.message, 'error');
             } else {
-                showMessage('Un lien de réinitialisation a été envoyé à ton e-mail.', 'success');
+                showMessage('Lien de réinitialisation envoyé par e-mail.', 'success');
             }
         }
     </script>
