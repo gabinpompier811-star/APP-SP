@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>APP SP - Centre Opérationnel Avancé</title>
+    <title>CTA Pro - Gestion Opérationnelle Sapeurs-Pompiers</title>
     <meta name="theme-color" content="#0f172a">
     
     <!-- SDK Firebase v10 Compat -->
@@ -13,14 +13,15 @@
 
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --primary: #38bdf8;
-            --accent: #22c55e;
+            --bg-dark: #090d16;
+            --card-bg: #131c31;
+            --primary: #0ea5e9;
+            --accent: #10b981;
             --danger: #ef4444;
+            --warning: #f59e0b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border: #334155;
+            --border: #1e293b;
         }
 
         [data-theme="light"] {
@@ -29,20 +30,10 @@
             --primary: #0284c7;
             --accent: #16a34a;
             --danger: #dc2626;
+            --warning: #d97706;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --border: #cbd5e1;
-        }
-
-        [data-theme="emergency"] {
-            --bg-dark: #450a0a;
-            --card-bg: #7f1d1d;
-            --primary: #fca5a5;
-            --accent: #f87171;
-            --danger: #fee2e2;
-            --text-main: #fff5f5;
-            --text-muted: #fecaca;
-            --border: #991b1b;
         }
 
         * {
@@ -74,7 +65,7 @@
         }
 
         .user-badge h1 {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             color: var(--primary);
         }
 
@@ -114,20 +105,23 @@
             padding: 16px;
             margin-bottom: 16px;
             border: 1px solid var(--border);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
         }
 
         .card h2 {
-            font-size: 1.05rem;
+            font-size: 1rem;
             margin-bottom: 12px;
             color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .garde-status-box {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--bg-dark);
+            background: rgba(0,0,0,0.2);
             padding: 14px;
             border-radius: 12px;
             border: 1px solid var(--border);
@@ -138,6 +132,7 @@
             align-items: center;
             gap: 10px;
             font-weight: 600;
+            font-size: 0.95rem;
         }
 
         .dot {
@@ -159,7 +154,8 @@
             font-weight: 700;
             cursor: pointer;
             background: var(--accent);
-            color: #fff;
+            color: white;
+            font-size: 0.9rem;
         }
 
         .btn-garde.off {
@@ -171,6 +167,12 @@
             flex-direction: column;
             gap: 10px;
             margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
         }
 
         input, select, textarea {
@@ -194,50 +196,54 @@
             cursor: pointer;
             text-transform: uppercase;
             width: 100%;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
         }
 
-        /* Panneau d'alerte continue (Bip persistant) */
+        /* Alerte plein écran persistante */
         #emergency-overlay {
             display: none;
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(239, 68, 68, 0.95);
+            background: rgba(185, 28, 28, 0.98);
             z-index: 9999;
             justify-content: center;
             align-items: center;
             flex-direction: column;
-            padding: 20px;
+            padding: 24px;
             text-align: center;
             animation: pulse-bg 1s infinite alternate;
         }
 
         @keyframes pulse-bg {
-            from { background: rgba(239, 68, 68, 0.9); }
-            to { background: rgba(185, 28, 28, 1); }
+            from { background: rgba(185, 28, 28, 0.95); }
+            to { background: rgba(239, 68, 68, 1); }
         }
 
         .alarm-box h1 {
-            font-size: 2rem;
+            font-size: 2.2rem;
             color: white;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
         }
 
         .alarm-box p {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             color: #fee2e2;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
+            line-height: 1.5;
         }
 
         .btn-stop-alarm {
             background: white;
-            color: #7f1d1d;
+            color: #991b1b;
             border: none;
-            padding: 18px 30px;
-            font-size: 1.2rem;
+            padding: 18px 36px;
+            font-size: 1.1rem;
             font-weight: 900;
             border-radius: 14px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            text-transform: uppercase;
         }
 
         .inter-card {
@@ -254,11 +260,13 @@
             font-weight: 700;
             color: var(--danger);
             margin-bottom: 6px;
+            font-size: 0.95rem;
         }
 
         .inter-details {
             font-size: 0.9rem;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            line-height: 1.4;
         }
 
         .btn-depart {
@@ -270,14 +278,15 @@
             border-radius: 8px;
             font-weight: 700;
             cursor: pointer;
+            font-size: 0.9rem;
         }
 
         .list-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px;
-            background: var(--bg-dark);
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
             border-radius: 10px;
             margin-bottom: 8px;
             border: 1px solid var(--border);
@@ -285,13 +294,40 @@
         }
 
         .badge {
-            padding: 4px 8px;
+            padding: 4px 10px;
             border-radius: 6px;
             font-size: 0.75rem;
-            font-weight: 600;
+            font-weight: 700;
         }
-        .badge-garde { background: rgba(34, 197, 94, 0.2); color: var(--accent); }
-        .badge-repos { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+        .badge-garde { background: rgba(16, 185, 129, 0.2); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-repos { background: rgba(148, 163, 184, 0.1); color: var(--text-muted); border: 1px solid var(--border); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.2);
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-num {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
 
         .bottom-nav {
             position: fixed;
@@ -330,7 +366,7 @@
 </head>
 <body>
 
-    <!-- Écran d'alarme persistante (Bip continu) -->
+    <!-- Alerte continue -->
     <div id="emergency-overlay">
         <div class="alarm-box">
             <h1>🚨 ALERTE GÉNÉRALE 🚨</h1>
@@ -342,16 +378,16 @@
     <header>
         <div class="user-badge">
             <h1 id="display-email">Chargement...</h1>
-            <span class="user-role" id="user-statut-role">Sapeur Opérationnel</span>
+            <span class="user-role">Centre Opérationnel</span>
         </div>
         <button class="btn-logout" onclick="handleLogout()">Se déconnecter</button>
     </header>
 
     <main>
-        <!-- ONGLET 1 : BIP & ALERTE -->
+        <!-- ONGLET 1 : BIP -->
         <section id="tab-bip" class="tab-content active">
             <div class="card">
-                <h2>📟 Mon Statut de Garde</h2>
+                <h2>📟 Mon Statut Opérationnel</h2>
                 <div class="garde-status-box">
                     <div class="status-indicator">
                         <span class="dot" id="garde-dot"></span>
@@ -362,7 +398,7 @@
             </div>
 
             <div class="card">
-                <h2>🚨 Interventions en cours</h2>
+                <h2>🚨 Interventions en Cours</h2>
                 <div id="interventions-list">
                     <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center;">Aucune alerte en cours.</p>
                 </div>
@@ -372,33 +408,50 @@
         <!-- ONGLET 2 : CTA & ENGINS -->
         <section id="tab-cta" class="tab-content">
             <div class="card">
-                <h2>🎛️ Centre de Traitement (CTA)</h2>
+                <h2>🎛️ Déclenchement CTA</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                    ⚠️ Règle de sécurité : Le déclenchement nécessite qu'au moins un engin soit armé.
+                </p>
                 <form class="form-group" onsubmit="triggerIntervention(event)">
-                    <select id="inter-type" required>
-                        <option value="SUAP - Secours à personne">🚑 SUAP - Secours à personne</option>
-                        <option value="INC - Incendie / Feu">🚒 INC - Incendie / Feu</option>
-                        <option value="AVP - Accident de la route">🚗 AVP - Accident de la route</option>
-                        <option value="DIV - Opération diverse">⚠️ DIV - Opération diverse</option>
-                    </select>
-                    <input type="text" id="inter-address" placeholder="Adresse complète" required>
-                    <input type="text" id="inter-engins" placeholder="Engins engagés (ex: VSAV 1, FPT 1)" required>
-                    <textarea id="inter-notes" rows="2" placeholder="Observations / Victimes..."></textarea>
-                    <button type="submit" class="btn-trigger">🚨 Déclencher l'alerte générale</button>
+                    <div>
+                        <label>Nature de l'intervention</label>
+                        <select id="inter-type" required>
+                            <option value="SUAP - Secours à personne">🚑 SUAP - Secours à personne</option>
+                            <option value="INC - Incendie / Feu">🚒 INC - Incendie / Feu</option>
+                            <option value="AVP - Accident de la route">🚗 AVP - Accident de la route</option>
+                            <option value="DIV - Opération diverse">⚠️ DIV - Opération diverse</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Adresse du sinistre</label>
+                        <input type="text" id="inter-address" placeholder="Ex: 12 Rue de la République" required>
+                    </div>
+                    <div>
+                        <label>Moyens engagés</label>
+                        <input type="text" id="inter-engins" placeholder="Ex: VSAV 1, FPT 1" required>
+                    </div>
+                    <div>
+                        <label>Complément d'alerte / Infos</label>
+                        <textarea id="inter-notes" rows="2" placeholder="Informations complémentaires..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-trigger" style="margin-top: 6px;">🚨 Déclencher l'Alerte</button>
                 </form>
             </div>
 
             <div class="card">
-                <h2>🚒 Armement des Véhicules</h2>
+                <h2>🚒 Armement des Engins</h2>
                 <div class="form-group">
+                    <label>Véhicule</label>
                     <select id="select-engin">
-                        <option value="VSAV 1">VSAV 1 (Secours)</option>
-                        <option value="FPT 1">FPT 1 (Incendie)</option>
-                        <option value="VTU 1">VTU 1 (Diverse)</option>
+                        <option value="VSAV 1">VSAV 1 (Secours d'urgence)</option>
+                        <option value="FPT 1">FPT 1 (Fourgon Pompe-Tonne)</option>
+                        <option value="VTU 1">VTU 1 (Tout Usage)</option>
                     </select>
+                    <label>Chef d'agrès (Effectif de garde requis)</label>
                     <select id="select-chef">
-                        <option value="">-- Choisir Chef d'Agrès --</option>
+                        <option value="">-- Aucun sapeur de garde disponible --</option>
                     </select>
-                    <button type="button" class="btn-garde" onclick="armerVehicule()">Mettre à jour l'armement</button>
+                    <button type="button" class="btn-garde" onclick="armerVehicule()" style="margin-top: 6px;">Valider l'armement</button>
                 </div>
                 <div id="vehicules-armement-list" style="margin-top: 10px;">
                     <p style="color: var(--text-muted); font-size: 0.85rem;">Aucun véhicule armé.</p>
@@ -406,10 +459,10 @@
             </div>
         </section>
 
-        <!-- ONGLET 3 : PERSONNEL -->
+        <!-- ONGLET 3 : EFFECTIFS -->
         <section id="tab-personnel" class="tab-content">
             <div class="card">
-                <h2>👥 Effectifs de Garde en Direct</h2>
+                <h2>👥 Effectifs de Garde Actuels</h2>
                 <div id="personnel-list">
                     <p style="color: var(--text-muted); font-size: 0.9rem;">Chargement...</p>
                 </div>
@@ -420,21 +473,30 @@
         <section id="tab-logs" class="tab-content">
             <div class="card">
                 <h2>📊 Statistiques Opérationnelles</h2>
-                <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                    <div style="flex:1; background:var(--bg-dark); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--border);">
-                        <span style="font-size:1.5rem; font-weight:800; color:var(--primary);" id="stat-total">0</span><br>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Interventions</span>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-total">0</div>
+                        <div class="stat-label">Total Interventions</div>
                     </div>
-                    <div style="flex:1; background:var(--bg-dark); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--border);">
-                        <span style="font-size:1.5rem; font-weight:800; color:var(--accent);" id="stat-garde">0</span><br>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Sapeurs de garde</span>
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-garde">0</div>
+                        <div class="stat-label">Sapeurs en Garde</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-engins">0</div>
+                        <div class="stat-label">Engins Armés</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color: var(--accent);">100%</div>
+                        <div class="stat-label">Disponibilité</div>
                     </div>
                 </div>
             </div>
+
             <div class="card">
                 <h2>📜 Main Courante (Logs)</h2>
                 <div id="logs-list">
-                    <p style="color: var(--text-muted); font-size: 0.9rem;">Aucune activité.</p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Aucune activité enregistrée.</p>
                 </div>
             </div>
         </section>
@@ -442,28 +504,26 @@
         <!-- ONGLET 5 : PARAMÈTRES -->
         <section id="tab-settings" class="tab-content">
             <div class="card">
-                <h2>⚙️ Paramètres & Préférences</h2>
+                <h2>⚙️ Paramètres & Configuration</h2>
                 <div class="form-group">
-                    <label>🎨 Thème de l'application</label>
+                    <label>🎨 Thème visuel</label>
                     <select id="theme-select" onchange="changeTheme(this.value)">
-                        <option value="dark">Sombre (Défaut)</option>
-                        <option value="light">Clair (Jour)</option>
-                        <option value="emergency">Mode Alerte Rouge</option>
+                        <option value="dark">Mode Nuit CTA (Défaut)</option>
+                        <option value="light">Mode Jour Clair</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>💡 Luminosité / Éclairage de secours</label>
-                    <input type="range" min="30" max="100" value="100" oninput="document.body.style.opacity = this.value/100">
+                    <label>💡 Éclairage de secours / Rétroéclairage</label>
+                    <input type="range" min="40" max="100" value="100" oninput="document.body.style.opacity = this.value/100">
                 </div>
                 <div class="form-group">
-                    <label>🔔 Autorisation des Notifications / Bip</label>
-                    <button class="btn-garde" onclick="requestNotificationPermission()">Activer les notifications Push</button>
+                    <label>🔊 Initialisation de l'Audio (Obligatoire pour les Bips)</label>
+                    <button class="btn-garde" onclick="initAudioContext()">Activer le moteur audio</button>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Barre de Navigation en Bas -->
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('bip', this)">
             <span class="nav-icon">📟</span>
@@ -507,6 +567,8 @@
         let isEnGarde = false;
         let alarmInterval = null;
         let totalInterventionsCount = 0;
+        let activeArmementCount = 0;
+        let audioCtx = null;
 
         auth.onAuthStateChanged((user) => {
             if (!user) {
@@ -514,7 +576,7 @@
             } else {
                 currentUser = user;
                 document.getElementById('display-email').textContent = user.email.split('@')[0];
-                addLog(`Connexion de ${user.email}`);
+                addLog(`Connexion de l'opérateur : ${user.email}`);
                 initRealtimeListeners();
             }
         });
@@ -529,6 +591,12 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('tab-' + tabName).classList.add('active');
             btn.classList.add('active');
+        }
+
+        function initAudioContext() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            playBipSound();
+            alert("Moteur audio initialisé avec succès ! Le bip sonnera correctement.");
         }
 
         function toggleGarde() {
@@ -560,16 +628,14 @@
             }
         }
 
-        // Système d'alarme persistante jusqu'à acquittement
         function startPersistentAlarm(detailsText) {
             document.getElementById('alarm-details').textContent = detailsText;
             document.getElementById('emergency-overlay').style.display = 'flex';
 
-            // Jouer le son et vibrer en boucle toutes les 1.5 secondes
             if (alarmInterval) clearInterval(alarmInterval);
             alarmInterval = setInterval(() => {
                 playBipSound();
-            }, 1500);
+            }, 1200);
             playBipSound();
         }
 
@@ -581,27 +647,39 @@
 
         function playBipSound() {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
                 const notes = [880, 1100, 880, 1100];
                 notes.forEach((freq, i) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.25);
-                    gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25);
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.22);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.22);
                     osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + i * 0.25);
-                    osc.stop(ctx.currentTime + i * 0.25 + 0.2);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + i * 0.22);
+                    osc.stop(audioCtx.currentTime + i * 0.22 + 0.18);
                 });
                 if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
             } catch (e) {
-                console.log("Audio bloqué par le navigateur");
+                console.log("Erreur audio : ", e);
             }
         }
 
+        // RÈGLE MÉTIER : Vérification de la logique d'armement avant déclenchement
         function triggerIntervention(e) {
             e.preventDefault();
+            
+            if (activeArmementCount === 0) {
+                alert("❌ ERREUR CTA : Impossible de déclencher l'alerte. Aucun véhicule n'est actuellement armé avec un chef d'agrès !");
+                return;
+            }
+
             const type = document.getElementById('inter-type').value;
             const address = document.getElementById('inter-address').value;
             const engins = document.getElementById('inter-engins').value;
@@ -614,23 +692,23 @@
 
             e.target.reset();
             switchTab('bip', document.querySelectorAll('.nav-btn')[0]);
+            addLog(`🎛️ Alerte déclenchée pour : ${type} (${engins})`);
         }
 
         function armerVehicule() {
             const engin = document.getElementById('select-engin').value;
             const chef = document.getElementById('select-chef').value;
             if (!chef) {
-                alert("Veuillez sélectionner un chef d'agrès.");
+                alert("Veuillez sélectionner un chef d'agrès parmi les sapeurs de garde.");
                 return;
             }
             db.ref('armement/' + engin.replace(/\s+/g, '_')).set({
                 engin, chef, updatedAt: Date.now()
             });
-            addLog(`Armement : ${engin} confié à ${chef}`);
+            addLog(`🚒 Armement validé : ${engin} placé sous le commandement de ${chef}`);
         }
 
         function initRealtimeListeners() {
-            // Écoute des interventions en temps réel
             db.ref('interventions').on('child_added', (snapshot) => {
                 const data = snapshot.val();
                 totalInterventionsCount++;
@@ -650,27 +728,27 @@
                             <strong>🚒 Moyens :</strong> ${data.engins}<br>
                             ${data.notes ? `<strong>📝 Infos :</strong> ${data.notes}` : ''}
                         </div>
-                        <button class="btn-depart" onclick="this.textContent='✅ Départ validé'; this.style.background='#334155';">
-                            Valider mon départ
+                        <button class="btn-depart" onclick="this.textContent='✅ Départ validé'; this.style.background='#1e293b';">
+                            Acquitter le départ
                         </button>
                     </div>
                 `;
                 list.insertAdjacentHTML('afterbegin', interHTML);
 
-                // Si l'utilisateur est de garde, déclencher l'alarme persistante
                 if (isEnGarde) {
                     startPersistentAlarm(`${data.type} - ${data.address} (${data.engins})`);
                 }
-                addLog(`🚨 ALERTE : ${data.type} (${data.engins}) - ${data.address}`);
             });
 
-            // Écoute des gardes et effectifs
             db.ref('gardes').on('value', (snapshot) => {
                 const gardesData = snapshot.val();
                 const list = document.getElementById('personnel-list');
                 const chefSelect = document.getElementById('select-chef');
                 
-                if (!gardesData) return;
+                if (!gardesData) {
+                    list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Aucun personnel enregistré.</p>`;
+                    return;
+                }
 
                 let html = '';
                 let chefOptions = '<option value="">-- Choisir Chef d\'Agrès --</option>';
@@ -687,7 +765,7 @@
                         <div class="list-item">
                             <div>
                                 <strong>${pseudo}</strong><br>
-                                <span style="font-size:0.75rem; color:var(--text-muted);">Sapeur</span>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">Sapeur-Pompier Volontaire</span>
                             </div>
                             <span class="badge ${user.enGarde ? 'badge-garde' : 'badge-repos'}">
                                 ${user.enGarde ? 'EN GARDE' : 'REPOS'}
@@ -700,15 +778,21 @@
                 document.getElementById('stat-garde').textContent = countGarde;
             });
 
-            // Écoute de l'armement des véhicules
             db.ref('armement').on('value', (snapshot) => {
                 const armData = snapshot.val();
                 const armList = document.getElementById('vehicules-armement-list');
-                if (!armData) return;
+                if (!armData) {
+                    activeArmementCount = 0;
+                    document.getElementById('stat-engins').textContent = 0;
+                    armList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">Aucun véhicule armé.</p>`;
+                    return;
+                }
 
                 let html = '';
+                let count = 0;
                 for (let key in armData) {
                     const v = armData[key];
+                    count++;
                     html += `
                         <div class="list-item">
                             <div><strong>${v.engin}</strong></div>
@@ -716,26 +800,14 @@
                         </div>
                     `;
                 }
+                activeArmementCount = count;
+                document.getElementById('stat-engins').textContent = count;
                 armList.innerHTML = html;
             });
         }
 
         function changeTheme(themeName) {
             document.documentElement.setAttribute('data-theme', themeName);
-        }
-
-        function requestNotificationPermission() {
-            if ("Notification" in window) {
-                Notification.requestPermission().then(permission => {
-                    if (permission === "granted") {
-                        alert("Notifications autorisées avec succès !");
-                    } else {
-                        alert("Notifications refusées.");
-                    }
-                });
-            } else {
-                alert("Votre navigateur ne supporte pas les notifications.");
-            }
         }
 
         function addLog(message) {
