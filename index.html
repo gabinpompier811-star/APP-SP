@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CTA Pro - Gestion Opérationnelle Sapeurs-Pompiers</title>
-    <meta name="theme-color" content="#0f172a">
+    <title>CTA Pro - Sapeurs-Pompiers</title>
+    <meta name="theme-color" content="#090d16">
     
     <!-- SDK Firebase v10 Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -49,7 +49,6 @@
             color: var(--text-main);
             padding-bottom: 85px;
             min-height: 100vh;
-            transition: background 0.3s, color 0.3s;
         }
 
         header {
@@ -185,6 +184,33 @@
             font-size: 0.95rem;
         }
 
+        /* Grille de sélection des véhicules pour le CTA */
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .vehicle-checkbox-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .vehicle-checkbox-card input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
         .btn-trigger {
             background: var(--danger);
             color: white;
@@ -223,7 +249,6 @@
             font-size: 2.2rem;
             color: white;
             margin-bottom: 12px;
-            letter-spacing: 1px;
         }
 
         .alarm-box p {
@@ -405,12 +430,12 @@
             </div>
         </section>
 
-        <!-- ONGLET 2 : CTA & ENGINS -->
+        <!-- ONGLET 2 : CTA & ENGINS (AVEC SÉLECTION PAR CASES) -->
         <section id="tab-cta" class="tab-content">
             <div class="card">
                 <h2>🎛️ Déclenchement CTA</h2>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                    ⚠️ Règle de sécurité : Le déclenchement nécessite qu'au moins un engin soit armé.
+                    Sélectionne les engins armés à engager pour cette intervention.
                 </p>
                 <form class="form-group" onsubmit="triggerIntervention(event)">
                     <div>
@@ -427,8 +452,10 @@
                         <input type="text" id="inter-address" placeholder="Ex: 12 Rue de la République" required>
                     </div>
                     <div>
-                        <label>Moyens engagés</label>
-                        <input type="text" id="inter-engins" placeholder="Ex: VSAV 1, FPT 1" required>
+                        <label>Sélection des engins armés disponibles :</label>
+                        <div id="cta-vehicles-checkboxes" class="vehicles-grid">
+                            <span style="font-size:0.85rem; color:var(--text-muted);">Chargement des engins armés...</span>
+                        </div>
                     </div>
                     <div>
                         <label>Complément d'alerte / Infos</label>
@@ -446,6 +473,7 @@
                         <option value="VSAV 1">VSAV 1 (Secours d'urgence)</option>
                         <option value="FPT 1">FPT 1 (Fourgon Pompe-Tonne)</option>
                         <option value="VTU 1">VTU 1 (Tout Usage)</option>
+                        <option value="VCC 1">VCC 1 (Commandement)</option>
                     </select>
                     <label>Chef d'agrès (Effectif de garde requis)</label>
                     <select id="select-chef">
@@ -487,8 +515,8 @@
                         <div class="stat-label">Engins Armés</div>
                     </div>
                     <div class="stat-box">
-                        <div class="stat-num" style="color: var(--accent);">100%</div>
-                        <div class="stat-label">Disponibilité</div>
+                        <div class="stat-num" style="color: var(--accent);">Opérationnel</div>
+                        <div class="stat-label">Statut Réseau</div>
                     </div>
                 </div>
             </div>
@@ -511,10 +539,6 @@
                         <option value="dark">Mode Nuit CTA (Défaut)</option>
                         <option value="light">Mode Jour Clair</option>
                     </select>
-                </div>
-                <div class="form-group">
-                    <label>💡 Éclairage de secours / Rétroéclairage</label>
-                    <input type="range" min="40" max="100" value="100" oninput="document.body.style.opacity = this.value/100">
                 </div>
                 <div class="form-group">
                     <label>🔊 Initialisation de l'Audio (Obligatoire pour les Bips)</label>
@@ -569,6 +593,7 @@
         let totalInterventionsCount = 0;
         let activeArmementCount = 0;
         let audioCtx = null;
+        let availableArmedVehicles = [];
 
         auth.onAuthStateChanged((user) => {
             if (!user) {
@@ -596,7 +621,7 @@
         function initAudioContext() {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             playBipSound();
-            alert("Moteur audio initialisé avec succès ! Le bip sonnera correctement.");
+            alert("Moteur audio initialisé avec succès !");
         }
 
         function toggleGarde() {
@@ -671,41 +696,53 @@
             }
         }
 
-        // RÈGLE MÉTIER : Vérification de la logique d'armement avant déclenchement
+        // Déclenchement avec les véhicules sélectionnés par cases à cocher
         function triggerIntervention(e) {
             e.preventDefault();
             
             if (activeArmementCount === 0) {
-                alert("❌ ERREUR CTA : Impossible de déclencher l'alerte. Aucun véhicule n'est actuellement armé avec un chef d'agrès !");
+                alert("❌ ERREUR CTA : Aucun véhicule n'est armé. Impossible de déclencher l'alerte.");
                 return;
             }
 
+            // Récupérer les véhicules cochés
+            const checkboxes = document.querySelectorAll('input[name="cta-vehicule"]:checked');
+            if (checkboxes.length === 0) {
+                alert("❌ ERREUR CTA : Veuillez sélectionner au moins un véhicule armé à engager !");
+                return;
+            }
+
+            let selectedEnginsArray = [];
+            checkboxes.forEach(cb => selectedEnginsArray.push(cb.value));
+            const enginsStr = selectedEnginsArray.join(', ');
+
             const type = document.getElementById('inter-type').value;
             const address = document.getElementById('inter-address').value;
-            const engins = document.getElementById('inter-engins').value;
             const notes = document.getElementById('inter-notes').value;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             db.ref('interventions').push({
-                type, address, engins, notes, time, timestamp: Date.now()
+                type, address, engins: enginsStr, notes, time, timestamp: Date.now()
             });
 
             e.target.reset();
+            // Décocher les cases
+            checkboxes.forEach(cb => cb.checked = false);
             switchTab('bip', document.querySelectorAll('.nav-btn')[0]);
-            addLog(`🎛️ Alerte déclenchée pour : ${type} (${engins})`);
+            addLog(`🎛️ Alerte déclenchée : ${type} (${enginsStr})`);
         }
 
         function armerVehicule() {
             const engin = document.getElementById('select-engin').value;
             const chef = document.getElementById('select-chef').value;
             if (!chef) {
-                alert("Veuillez sélectionner un chef d'agrès parmi les sapeurs de garde.");
+                alert("Veuillez sélectionner un chef d'agrès.");
                 return;
             }
             db.ref('armement/' + engin.replace(/\s+/g, '_')).set({
                 engin, chef, updatedAt: Date.now()
             });
-            addLog(`🚒 Armement validé : ${engin} placé sous le commandement de ${chef}`);
+            addLog(`🚒 Armement : ${engin} sous le commandement de ${chef}`);
         }
 
         function initRealtimeListeners() {
@@ -778,31 +815,44 @@
                 document.getElementById('stat-garde').textContent = countGarde;
             });
 
+            // Écoute de l'armement pour alimenter automatiquement les cases à cocher du CTA
             db.ref('armement').on('value', (snapshot) => {
                 const armData = snapshot.val();
                 const armList = document.getElementById('vehicules-armement-list');
+                const checkboxesContainer = document.getElementById('cta-vehicles-checkboxes');
+                
                 if (!armData) {
                     activeArmementCount = 0;
                     document.getElementById('stat-engins').textContent = 0;
                     armList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">Aucun véhicule armé.</p>`;
+                    checkboxesContainer.innerHTML = `<span style="font-size:0.85rem; color:var(--danger);">Aucun véhicule armé disponible pour le départ.</span>`;
                     return;
                 }
 
-                let html = '';
+                let htmlArm = '';
+                let htmlCheckboxes = '';
                 let count = 0;
+
                 for (let key in armData) {
                     const v = armData[key];
                     count++;
-                    html += `
+                    htmlArm += `
                         <div class="list-item">
                             <div><strong>${v.engin}</strong></div>
                             <span class="badge badge-garde">Chef : ${v.chef}</span>
                         </div>
                     `;
+                    htmlCheckboxes += `
+                        <label class="vehicle-checkbox-card">
+                            <input type="checkbox" name="cta-vehicule" value="${v.engin}">
+                            <span>${v.engin} (${v.chef})</span>
+                        </label>
+                    `;
                 }
                 activeArmementCount = count;
                 document.getElementById('stat-engins').textContent = count;
-                armList.innerHTML = html;
+                armList.innerHTML = htmlArm;
+                checkboxesContainer.innerHTML = htmlCheckboxes;
             });
         }
 
