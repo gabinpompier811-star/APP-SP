@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>APP SP - Tableau de Bord</title>
     <meta name="theme-color" content="#0f172a">
-    <!-- SDK Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- SDK Firebase v10 Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
     <style>
         :root {
@@ -266,7 +268,8 @@
             <h1 id="display-email">Chargement...</h1>
             <span class="user-role">Opérationnel</span>
         </div>
-        <button class="btn-logout" onclick="handleLogout()">Quitter</button>
+        <!-- Bouton modifié ici -->
+        <button class="btn-logout" onclick="handleLogout()">Se déconnecter</button>
     </header>
 
     <main>
@@ -350,28 +353,36 @@
     </nav>
 
     <script>
-        const SUPABASE_URL = 'https://affdpziihdwdhmxlyxsi.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable__4LatvgBlnu7wst5lmUvZg_h4RU7jn1';
+        // REMPLACE PAR TA CONFIGURATION FIREBASE
+        const firebaseConfig = {
+            apiKey: "TON_API_KEY",
+            authDomain: "ton-projet.firebaseapp.com",
+            projectId: "ton-projet",
+            storageBucket: "ton-projet.appspot.com",
+            messagingSenderId: "...",
+            appId: "..."
+        };
 
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
         let currentUser = null;
         let isEnGarde = false;
-        let localLogs = [];
 
-        async function checkAuth() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) {
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
                 window.location.href = 'login.html';
-                return;
+            } else {
+                currentUser = user;
+                document.getElementById('display-email').textContent = user.email.split('@')[0];
+                addLog(`Connexion de ${user.email}`);
+                initRealtimeListeners();
             }
-            currentUser = session.user;
-            document.getElementById('display-email').textContent = currentUser.email.split('@')[0];
-            addLog(`Connexion de ${currentUser.email}`);
-            renderPersonnel();
-        }
+        });
 
         async function handleLogout() {
-            await supabaseClient.auth.signOut();
+            await auth.signOut();
             window.location.href = 'login.html';
         }
 
@@ -401,24 +412,35 @@
                 btn.classList.remove('off');
                 addLog(`${currentUser.email.split('@')[0]} est en repos.`);
             }
-            renderPersonnel();
+
+            if (currentUser) {
+                db.ref('gardes/' + currentUser.uid).set({
+                    email: currentUser.email,
+                    enGarde: isEnGarde,
+                    updatedAt: Date.now()
+                });
+            }
         }
 
         function testBipSound() {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const notes = [880, 1100, 880, 1100];
-            notes.forEach((freq, i) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.25);
-                gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.25);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + i * 0.25);
-                osc.stop(ctx.currentTime + i * 0.25 + 0.2);
-            });
-            if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [880, 1100, 880, 1100];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.25);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.25);
+                    osc.stop(ctx.currentTime + i * 0.25 + 0.2);
+                });
+                if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300]);
+            } catch (e) {
+                console.log("Audio non autorisé sans interaction préalable");
+            }
         }
 
         function triggerIntervention(e) {
@@ -429,57 +451,79 @@
             const notes = document.getElementById('inter-notes').value;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            const list = document.getElementById('interventions-list');
-            if (list.querySelector('p')) list.innerHTML = '';
+            db.ref('interventions').push({
+                type,
+                address,
+                engins,
+                notes,
+                time,
+                timestamp: Date.now()
+            });
 
-            const interHTML = `
-                <div class="inter-card">
-                    <div class="inter-header">
-                        <span>${type}</span>
-                        <span>${time}</span>
-                    </div>
-                    <div class="inter-details">
-                        <strong>📍 Adresse :</strong> ${address}<br>
-                        <strong>🚒 Moyens :</strong> ${engins}<br>
-                        ${notes ? `<strong>📝 Infos :</strong> ${notes}` : ''}
-                    </div>
-                    <button class="btn-depart" onclick="this.textContent='✅ Validé'; this.style.background='#334155'; this.style.color='white';">
-                        Valider mon départ
-                    </button>
-                </div>
-            `;
-            list.insertAdjacentHTML('afterbegin', interHTML);
-
-            if (isEnGarde) testBipSound();
-            addLog(`🚨 ALERTE : ${type} (${engins}) - ${address}`);
             e.target.reset();
             document.querySelectorAll('.nav-btn')[0].click();
         }
 
-        function renderPersonnel() {
-            const list = document.getElementById('personnel-list');
-            if (!currentUser) return;
-            list.innerHTML = `
-                <div class="list-item">
-                    <div>
-                        <strong>${currentUser.email.split('@')[0]}</strong><br>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Sapeur</span>
+        function initRealtimeListeners() {
+            db.ref('interventions').on('child_added', (snapshot) => {
+                const data = snapshot.val();
+                const list = document.getElementById('interventions-list');
+                if (list.querySelector('p')) list.innerHTML = '';
+
+                const interHTML = `
+                    <div class="inter-card">
+                        <div class="inter-header">
+                            <span>${data.type}</span>
+                            <span>${data.time}</span>
+                        </div>
+                        <div class="inter-details">
+                            <strong>📍 Adresse :</strong> ${data.address}<br>
+                            <strong>🚒 Moyens :</strong> ${data.engins}<br>
+                            ${data.notes ? `<strong>📝 Infos :</strong> ${data.notes}` : ''}
+                        </div>
+                        <button class="btn-depart" onclick="this.textContent='✅ Validé'; this.style.background='#334155'; this.style.color='white';">
+                            Valider mon départ
+                        </button>
                     </div>
-                    <span class="badge ${isEnGarde ? 'badge-garde' : 'badge-repos'}">
-                        ${isEnGarde ? 'EN GARDE' : 'REPOS'}
-                    </span>
-                </div>
-            `;
+                `;
+                list.insertAdjacentHTML('afterbegin', interHTML);
+
+                if (isEnGarde) {
+                    testBipSound();
+                }
+                addLog(`🚨 ALERTE : ${data.type} (${data.engins}) - ${data.address}`);
+            });
+
+            db.ref('gardes').on('value', (snapshot) => {
+                const gardesData = snapshot.val();
+                const list = document.getElementById('personnel-list');
+                if (!gardesData) return;
+
+                let html = '';
+                for (let uid in gardesData) {
+                    const user = gardesData[uid];
+                    html += `
+                        <div class="list-item">
+                            <div>
+                                <strong>${user.email.split('@')[0]}</strong><br>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">Sapeur</span>
+                            </div>
+                            <span class="badge ${user.enGarde ? 'badge-garde' : 'badge-repos'}">
+                                ${user.enGarde ? 'EN GARDE' : 'REPOS'}
+                            </span>
+                        </div>
+                    `;
+                }
+                list.innerHTML = html;
+            });
         }
 
         function addLog(message) {
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            localLogs.unshift(`[${time}] ${message}`);
             const list = document.getElementById('logs-list');
-            list.innerHTML = localLogs.map(log => `<div class="list-item">${log}</div>`).join('');
+            if (list.querySelector('p')) list.innerHTML = '';
+            list.insertAdjacentHTML('afterbegin', `<div class="list-item">[${time}] ${message}</div>`);
         }
-
-        checkAuth();
     </script>
 </body>
 </html>
